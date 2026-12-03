@@ -20,6 +20,12 @@
 	color: #2b2626;
 }
 
+/* Keep footer headings identical on WooCommerce pages */
+.woocommerce footer h3,
+.woocommerce-page footer h3 {
+	color: #dbad3b !important;
+}
+
 .woocommerce a {
 	color: #2b2626;
 }
