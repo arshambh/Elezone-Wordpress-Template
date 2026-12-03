@@ -165,8 +165,229 @@ function elezone_wc_register_sidebar() {
 	);
 }
 
+/* -------------------------------------------------------------------------
+ * 4a. Sidebar building blocks (shared markup with the blog sidebar)
+ * ---------------------------------------------------------------------- */
+
 /**
- * Render the shop sidebar, with a categories fallback.
+ * Compute up to four equal price ranges from the published products.
+ *
+ * Reads the min/max `_price` with a direct, parameterless aggregate query
+ * (both columns are numeric and already cast) and rounds the bounds to the
+ * nearest 1,000 so the ranges read cleanly in the UI. Returns an empty
+ * array when there are no priced products or the range is degenerate.
+ *
+ * @return array<int,array{min:float,max:float,label:string}>
+ */
+function elezone_wc_get_price_ranges() {
+	global $wpdb;
+
+	$bounds = $wpdb->get_row(
+		"SELECT MIN( CAST( pm.meta_value AS DECIMAL(18,4) ) ) AS min_price,
+		        MAX( CAST( pm.meta_value AS DECIMAL(18,4) ) ) AS max_price
+		   FROM {$wpdb->postmeta} pm
+		   INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+		  WHERE pm.meta_key = '_price'
+		    AND pm.meta_value <> ''
+		    AND p.post_type = 'product'
+		    AND p.post_status = 'publish'"
+	);
+
+	if ( ! $bounds || null === $bounds->min_price || null === $bounds->max_price ) {
+		return array();
+	}
+
+	$min = (float) $bounds->min_price;
+	$max = (float) $bounds->max_price;
+
+	if ( $max <= $min ) {
+		return array();
+	}
+
+	$min  = (float) ( floor( $min / 1000 ) * 1000 );
+	$max  = (float) ( ceil( $max / 1000 ) * 1000 );
+	$step = ( $max - $min ) / 4;
+
+	if ( $step <= 0 ) {
+		return array();
+	}
+
+	$ranges = array();
+	for ( $i = 0; $i < 4; $i++ ) {
+		$range_min = (float) ( $min + ( $step * $i ) );
+		$range_max = ( 3 === $i ) ? $max : (float) ( $min + ( $step * ( $i + 1 ) ) );
+		$ranges[]  = array(
+			'min'   => $range_min,
+			'max'   => $range_max,
+			'label' => sprintf(
+				'%s تا %s تومان',
+				number_format_i18n( $range_min ),
+				number_format_i18n( $range_max )
+			),
+		);
+	}
+
+	return $ranges;
+}
+
+/**
+ * Render the product categories block using the blog sidebar markup.
+ *
+ * Output matches template-parts/blog/sidebar.php: same wrapper classes,
+ * same header, same `<span>- Name</span>` item markup, so both sidebars
+ * look identical.
+ */
+function elezone_wc_render_categories_block() {
+	if ( ! elezone_is_section_visible( 'shop_page_fallback_categories' ) ) {
+		return;
+	}
+
+	$uncategorized = get_term_by( 'slug', 'uncategorized', 'product_cat' );
+	$exclude_ids   = array();
+	if ( $uncategorized && ! is_wp_error( $uncategorized ) ) {
+		$exclude_ids[] = (int) $uncategorized->term_id;
+	}
+
+	$product_cats = get_terms(
+		array(
+			'taxonomy'   => 'product_cat',
+			'hide_empty' => true,
+			'exclude'    => $exclude_ids,
+			'number'     => 8,
+		)
+	);
+
+	echo '<div class="cati-blog mb-4">';
+	echo '<div class="d-flex flex-row justify-content-between bg-warning text-white py-2 px-4 mt-3 IRANSans_Medium bright radius10"><h2>دسته بندی ها</h2></div>';
+	echo '<ul class="list-unstyled p-3">';
+
+	if ( empty( $product_cats ) || is_wp_error( $product_cats ) ) {
+		echo '<li><span>- دسته‌بندی یافت نشد</span></li>';
+	} else {
+		foreach ( $product_cats as $cat ) {
+			$cat_link = get_term_link( $cat );
+			if ( is_wp_error( $cat_link ) ) {
+				continue;
+			}
+			echo '<li><a href="' . esc_url( $cat_link ) . '"><span>- ' . esc_html( $cat->name ) . '</span></a></li>';
+		}
+	}
+
+	echo '</ul>';
+	echo '</div>';
+}
+
+/**
+ * Render the price-range filter block using the blog sidebar markup.
+ *
+ * Ranges are derived from the catalogue (see elezone_wc_get_price_ranges)
+ * and each link toggles ?min_price / ?max_price on the current URL. The
+ * active range is highlighted. Hidden when there are fewer than two
+ * distinct prices or the section is disabled in the Customizer.
+ */
+function elezone_wc_get_price_bounds() {
+	global $wpdb;
+	$bounds = $wpdb->get_row(
+		"SELECT MIN( CAST( pm.meta_value AS DECIMAL(18,4) ) ) AS min_price,
+		        MAX( CAST( pm.meta_value AS DECIMAL(18,4) ) ) AS max_price
+		   FROM {$wpdb->postmeta} pm
+		   INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+		  WHERE pm.meta_key = '_price'
+		    AND pm.meta_value <> ''
+		    AND p.post_type = 'product'
+		    AND p.post_status = 'publish'"
+	);
+	if ( ! $bounds || null === $bounds->min_price ) {
+		return array( 0, 0 );
+	}
+	return array( floor( $bounds->min_price ), ceil( $bounds->max_price ) );
+}
+
+function elezone_wc_render_price_filter() {
+	if ( ! elezone_is_section_visible( 'shop_page_price_filter' ) ) {
+		return;
+	}
+
+	list( $min_bound, $max_bound ) = elezone_wc_get_price_bounds();
+	if ( $max_bound <= 0 ) {
+		return;
+	}
+
+	$current_min = isset( $_GET['min_price'] ) ? (float) wc_clean( wp_unslash( $_GET['min_price'] ) ) : $min_bound;
+	$current_max = isset( $_GET['max_price'] ) ? (float) wc_clean( wp_unslash( $_GET['max_price'] ) ) : $max_bound;
+
+	echo '<div class="cati-blog mb-4 elezone-price-filter-box">';
+	echo '<div class="d-flex flex-row justify-content-between bg-warning text-white py-2 px-4 mt-3 IRANSans_Medium bright radius10"><h2>محدوده قیمت</h2></div>';
+	echo '<div class="p-3">';
+
+	echo '<div class="elezone-price-inputs d-flex justify-content-between mb-3">';
+	echo '<div class="elezone-price-input-wrap"><label>از (تومان)</label><input type="text" inputmode="numeric" id="elezone-min-price" value="' . esc_attr( number_format( $current_min, 0, '.', ',' ) ) . '" data-min="' . esc_attr( $min_bound ) . '" data-max="' . esc_attr( $max_bound ) . '"></div>';
+	echo '<div class="elezone-price-input-wrap"><label>تا (تومان)</label><input type="text" inputmode="numeric" id="elezone-max-price" value="' . esc_attr( number_format( $current_max, 0, '.', ',' ) ) . '" data-min="' . esc_attr( $min_bound ) . '" data-max="' . esc_attr( $max_bound ) . '"></div>';
+	echo '</div>';
+
+	echo '<div class="elezone-range-slider" data-min="' . esc_attr( $min_bound ) . '" data-max="' . esc_attr( $max_bound ) . '">';
+	echo '<div class="elezone-slider-track"></div>';
+	echo '<div class="elezone-slider-range" id="elezone-slider-range"></div>';
+	echo '<input type="range" min="' . esc_attr( $min_bound ) . '" max="' . esc_attr( $max_bound ) . '" value="' . esc_attr( $current_min ) . '" class="elezone-slider-input" id="elezone-slider-min">';
+	echo '<input type="range" min="' . esc_attr( $min_bound ) . '" max="' . esc_attr( $max_bound ) . '" value="' . esc_attr( $current_max ) . '" class="elezone-slider-input" id="elezone-slider-max">';
+	echo '</div>';
+
+	echo '<button type="button" id="elezone-apply-price" class="btn btn-warning w-100 mt-3 radius10">اعمال فیلتر</button>';
+	echo '</div>';
+	echo '</div>';
+}
+
+/**
+ * Apply ?min_price / ?max_price to the main product query.
+ *
+ * Uses WooCommerce's supported meta-query hook instead of a raw $wpdb
+ * query, so the main loop, pagination and result count all stay in sync.
+ *
+ * Note: the second argument of `woocommerce_product_query_meta_query`
+ * is a `WC_Query` instance, not a `WP_Query`, so no `is_main_query()` /
+ * `is_post_type_archive()` checks are possible here. The filter itself
+ * only fires for WooCommerce's product query, which is sufficient scope.
+ *
+ * @param array    $meta_query Meta query clauses.
+ * @param WC_Query $query      WooCommerce query instance (unused).
+ * @return array
+ */
+function elezone_wc_filter_products_by_price( $meta_query, $query ) {
+	if ( is_admin() ) {
+		return $meta_query;
+	}
+
+	$min = isset( $_GET['min_price'] ) ? (float) wc_clean( wp_unslash( $_GET['min_price'] ) ) : null;
+	$max = isset( $_GET['max_price'] ) ? (float) wc_clean( wp_unslash( $_GET['max_price'] ) ) : null;
+
+	if ( null === $min && null === $max ) {
+		return $meta_query;
+	}
+
+	$clause = array(
+		'key'  => '_price',
+		'type' => 'DECIMAL(18,4)',
+	);
+
+	if ( null !== $min && null !== $max ) {
+		$clause['value']   = array( $min, $max );
+		$clause['compare'] = 'BETWEEN';
+	} elseif ( null !== $min ) {
+		$clause['value']   = $min;
+		$clause['compare'] = '>=';
+	} else {
+		$clause['value']   = $max;
+		$clause['compare'] = '<=';
+	}
+
+	$meta_query[] = $clause;
+
+	return $meta_query;
+}
+add_filter( 'woocommerce_product_query_meta_query', 'elezone_wc_filter_products_by_price', 10, 2 );
+
+/**
+ * Render the shop sidebar, with categories and price filter fallbacks.
  */
 function elezone_wc_shop_sidebar() {
 	if ( ! elezone_is_section_visible( 'shop_page_sidebar' ) ) {
@@ -174,37 +395,11 @@ function elezone_wc_shop_sidebar() {
 	}
 
 	echo '<aside class="elezone-wc-sidebar">';
-
 	echo '<div class="py-2">';
 
-	if ( is_active_sidebar( 'elezone-shop-sidebar' ) ) {
-		dynamic_sidebar( 'elezone-shop-sidebar' );
-	} elseif ( elezone_is_section_visible( 'shop_page_fallback_categories' ) ) {
-		echo '<div class="cati-blog mb-4">';
-		echo '<div class="d-flex flex-row justify-content-between bg-warning text-white py-2 px-4 mt-3 IRANSans_Medium bright radius10"><h2>' . esc_html__( 'دسته‌بندی محصولات', 'elezone' ) . '</h2></div>';
-		$uncategorized = get_term_by( 'slug', 'uncategorized', 'product_cat' );
-		$exclude_ids   = array();
-		if ( $uncategorized && ! is_wp_error( $uncategorized ) ) {
-			$exclude_ids[] = (int) $uncategorized->term_id;
-		}
-		$product_cats = get_terms( array(
-			'taxonomy'   => 'product_cat',
-			'hide_empty' => false,
-			'exclude'    => $exclude_ids,
-		) );
-		if ( ! empty( $product_cats ) && ! is_wp_error( $product_cats ) ) {
-			echo '<ul class="list-unstyled p-3">';
-			foreach ( $product_cats as $cat ) {
-				$cat_link = get_term_link( $cat );
-				if ( is_wp_error( $cat_link ) ) {
-					continue;
-				}
-				echo '<li><a href="' . esc_url( $cat_link ) . '"><span>' . esc_html( $cat->name ) . '</span></a></li>';
-			}
-			echo '</ul>';
-		}
-		echo '</div>';
-	}
+	// Only render categories and price filter
+	elezone_wc_render_categories_block();
+	elezone_wc_render_price_filter();
 
 	echo '</div>';
 	echo '</aside>';
@@ -216,10 +411,7 @@ function elezone_wc_shop_sidebar() {
  * @return bool
  */
 function elezone_wc_has_sidebar() {
-	// Must mirror the exact condition that lets elezone_wc_shop_sidebar()
-	// render content (widgets OR fallback). The old version also required
-	// is_shop()/is_tax()/is_active_sidebar(), which silently disagreed with
-	// the sidebar renderer on pages where only the fallback was drawn.
+	// Respect the Customizer setting for the overall sidebar
 	return elezone_is_section_visible( 'shop_page_sidebar' );
 }
 

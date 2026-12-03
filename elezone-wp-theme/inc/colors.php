@@ -104,6 +104,17 @@ function elezone_colors_config() {
 				'intro_text_color'    => array( 'label' => __( 'Intro band text', 'elezone' ),           'selector' => 'section.bg-cudark p', 'property' => 'color' ),
 			),
 		),
+		'shop' => array(
+			'title'  => __( 'WooCommerce Shop', 'elezone' ),
+			'fields' => array(
+				'shop_sidebar_header_bg'   => array( 'label' => __( 'Sidebar header background', 'elezone' ), 'selector' => '.elezone-wc-sidebar .cati-blog > .d-flex', 'property' => 'background-color' ),
+				'shop_sidebar_header_text' => array( 'label' => __( 'Sidebar header text', 'elezone' ),       'selector' => '.elezone-wc-sidebar .cati-blog > .d-flex h2', 'property' => 'color' ),
+				'shop_slider_active_bg'    => array( 'label' => __( 'Price Slider active track', 'elezone' ), 'selector' => '.elezone-slider-input::-webkit-slider-runnable-track, .elezone-slider-input::-moz-range-track', 'property' => 'background' ),
+				'shop_slider_thumb_bg'     => array( 'label' => __( 'Price Slider thumb', 'elezone' ),        'selector' => '.elezone-slider-input::-webkit-slider-thumb, .elezone-slider-input::-moz-range-thumb', 'property' => 'background-color' ),
+				'shop_btn_bg'              => array( 'label' => __( 'Apply filter button background', 'elezone' ), 'selector' => '#elezone-apply-price', 'property' => 'background-color' ),
+				'shop_btn_text'            => array( 'label' => __( 'Apply filter button text', 'elezone' ),       'selector' => '#elezone-apply-price', 'property' => 'color' ),
+			),
+		),
 	);
 }
 

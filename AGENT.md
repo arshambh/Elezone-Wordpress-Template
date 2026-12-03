@@ -454,6 +454,14 @@ Elezone-Wordpress-Template/          ← ریشه مخزن Git
 
 **گروه Single Blog Post** (۴): `single_banner`, `single_sidebar`, `single_content`, `single_share`
 
+#### پنل Elezone - Colors — گروه WooCommerce Shop
+- `shop_sidebar_header_bg` — رنگ پس‌زمینه هدر سایدبار فروشگاه
+- `shop_sidebar_header_text` — رنگ متن هدر سایدبار فروشگاه
+- `shop_slider_active_bg` — رنگ خط فعال اسلایدر قیمت
+- `shop_slider_thumb_bg` — رنگ دستگیره‌های اسلایدر قیمت
+- `shop_btn_bg` — رنگ پس‌زمینه دکمه «اعمال فیلتر»
+- `shop_btn_text` — رنگ متن دکمه «اعمال فیلتر»
+
 #### پنل Elezone - Contact & Social (۱۵ فیلد — شامل cf7_form_id)
 `phone`, `mobile`, `email`, `address`, `business_hours`, `map_embed`, `cf7_form_id`, `cta_text`, `cta_phone`, `intro_title`, `intro_text`, `social_whatsapp`, `social_telegram`, `social_instagram`, `social_facebook`
 
@@ -526,7 +534,7 @@ elezone-wp-theme/ → zip (style.css در ریشه)
 
 | فایل | نقش |
 |---|---|
-| `inc/woocommerce.php` | ماژول کامل: theme support، wrapperها، sidebar فروشگاه، enqueue شرطی، اعلان الزامی WooCommerce |
+| `inc/woocommerce.php` | ماژول کامل: theme support، wrapperها، sidebar فروشگاه (با دسته‌بندی و اسلایدر قیمت)، enqueue شرطی، اعلان الزامی WooCommerce |
 | `template-parts/cards/product-card.php` | کارت محصول با حفظ کامل hookهای WC |
 | `woocommerce/archive-product.php` | آرشیو محصولات (shop/category/tag) با banner و sidebar |
 | `woocommerce/content-product.php` | آیتم حلقه با `wc_product_class()` |
@@ -540,6 +548,8 @@ elezone-wp-theme/ → zip (style.css در ریشه)
 **گروه Shop Archive:**
 - `shop_page_banner` — partial `template-parts/hero/banner` در `archive-product.php`
 - `shop_page_sidebar` — `elezone_wc_shop_sidebar()` در `archive-product.php` (با استفاده از ساختار و کلاس‌های سایدبار وبلاگ)
+- `shop_page_fallback_categories` — نمایش/مخفی کردن بخش «دسته‌بندی محصولات» در سایدبار فروشگاه
+- `shop_page_price_filter` — نمایش/مخفی کردن بخش «فیلتر قیمت اسلایدری» در سایدبار فروشگاه
 - `shop_page_grid` — بلوک `woocommerce_product_loop_start()` … `woocommerce_product_loop_end()` در `archive-product.php`
 
 **گروه Single Product:**

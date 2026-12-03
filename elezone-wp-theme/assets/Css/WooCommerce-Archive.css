@@ -620,118 +620,141 @@ ul.products li.product .elezone-product-card__footer a.button {
 
 /* ----------------------------------------------------- Sidebar Styling  */
 
-/* Wrapper for each widget in the sidebar */
-.elezone-wc-sidebar .cati-blog {
-	background: var(--ez-arc-bg);
-	border: 1px solid var(--ez-arc-border);
-	border-radius: var(--ez-arc-radius);
-	box-shadow: var(--ez-arc-shadow);
-	overflow: hidden;
-	margin-bottom: 24px !important; /* Override bootstrap mb-4 */
-}
+/*
+ * No wrapper overrides here on purpose.
+ *
+ * The shop sidebar reuses the exact markup of
+ * template-parts/blog/sidebar.php (`.cati-blog` blocks, `.bg-warning`
+ * headers, `.list-unstyled.p-3` lists), so it inherits the blog styling
+ * from Style.css. Adding borders, shadows or radius overrides here would
+ * make the shop sidebar drift away from the blog sidebar.
+ */
 
-/* Remove default margin from widget title wrapper to fit neatly inside border-radius */
-.elezone-wc-sidebar .cati-blog > .d-flex {
-	margin-top: 0 !important;
-	border-radius: 0 !important;
-}
-
-/* The category list UL */
-.elezone-wc-cat-list {
-	list-style: none;
-	margin: 0;
-	padding: 8px 0;
-}
-
-/* Modern floating category list */
-.elezone-wc-cat-list {
-	padding: 12px !important;
-}
-
-/* Each category item */
-.elezone-wc-cat-list li {
-	margin: 0 0 4px 0 !important;
-	padding: 0 !important;
-	font-family: IRANSans, Tahoma, sans-serif;
-}
-
-.elezone-wc-cat-list li:last-child {
-	margin-bottom: 0 !important;
-}
-
-/* The clickable link inside the list item */
-.elezone-wc-cat-list li a {
-	display: flex;
-	align-items: center;
-	padding: 10px 14px;
-	border-radius: 8px;
-	color: var(--ez-arc-ink);
-	text-decoration: none;
-	font-size: 14px;
-	font-weight: 500;
-	transition: all 0.25s ease;
-	position: relative;
-}
-
-/* Creative: A chevron icon that appears on hover */
-.elezone-wc-cat-list li a::before {
-	content: '';
-	display: inline-block;
-	width: 6px;
-	height: 6px;
-	border-top: 2px solid currentColor;
-	border-right: 2px solid currentColor;
-	transform: rotate(-135deg); /* Points left in RTL */
-	opacity: 0;
-	margin-right: 8px;
-	transition: all 0.25s ease;
-}
-
-/* Hover state */
-@media (hover: hover) and (pointer: fine) {
-	.elezone-wc-cat-list li a:hover {
-		background-color: var(--ez-arc-bg-soft);
-		color: var(--ez-arc-price);
-		padding-right: 18px; /* Slide effect */
-	}
-	
-	.elezone-wc-cat-list li a:hover::before {
-		opacity: 1;
-		margin-right: 0;
-	}
-}
-
-/* Active / Current category state */
-.elezone-wc-cat-list li.current-cat > a {
-	background-color: var(--ez-arc-accent) !important;
-	color: var(--ez-arc-accent-ink) !important;
-	font-weight: 700;
-}
-
-/* If current category is hovered, keep the text dark for contrast */
-@media (hover: hover) and (pointer: fine) {
-	.elezone-wc-cat-list li.current-cat > a:hover {
-		color: var(--ez-arc-accent-ink) !important;
-	}
-}
-
-/* The product count (0), (5), (25) */
-.elezone-wc-cat-list li .count {
-	color: var(--ez-arc-ink-subtle);
-	font-size: 12px;
-	font-variant-numeric: tabular-nums;
-	background: var(--ez-arc-bg-soft);
-	padding: 2px 8px;
+/* Price Filter Slider */
+.elezone-price-filter-box {
+	background: #fff;
 	border-radius: 12px;
-	border: 1px solid var(--ez-arc-border);
-	transition: all 0.2s ease;
 }
 
-/* Hover state for the count badge */
-@media (hover: hover) and (pointer: fine) {
-	.elezone-wc-cat-list li a:hover .count {
-		color: var(--ez-arc-price);
-		border-color: var(--ez-arc-price);
-		background: #fff;
-	}
+.elezone-price-inputs {
+	gap: 10px;
+}
+
+.elezone-price-input-wrap {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.elezone-price-input-wrap label {
+	font-size: 12px;
+	color: #666;
+	margin-bottom: 4px;
+}
+
+.elezone-price-input-wrap input {
+	width: 100%;
+	border: 1px solid #ddd;
+	border-radius: 8px;
+	padding: 6px 10px;
+	font-family: IRANSans, Tahoma, sans-serif;
+	font-size: 13px;
+	text-align: center;
+	color: #333;
+}
+
+.elezone-range-slider {
+	position: relative;
+	height: 30px;
+	margin-top: 30px;
+	margin-bottom: 30px;
+	direction: ltr;
+	width: 100%;
+}
+
+.elezone-slider-input {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 30px;
+	-webkit-appearance: none;
+	appearance: none;
+	background: transparent;
+	pointer-events: none;
+	margin: 0;
+	padding: 0;
+}
+
+.elezone-slider-input:focus {
+	outline: none;
+}
+
+/* Track styling using background on the input itself */
+.elezone-slider-input::-webkit-slider-runnable-track {
+	width: 100%;
+	height: 4px;
+	background: var(--track-bg, #e0e0e0);
+	border-radius: 2px;
+	border: none;
+	margin-top: 13px; /* Center the track vertically (30px - 4px) / 2 */
+}
+
+.elezone-slider-input::-moz-range-track {
+	width: 100%;
+	height: 4px;
+	background: var(--track-bg, #e0e0e0);
+	border-radius: 2px;
+	border: none;
+}
+
+/* Thumb styling */
+.elezone-slider-input::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	height: 20px;
+	width: 20px;
+	border-radius: 50%;
+	background: var(--ez-arc-accent, #fdb900);
+	border: 2px solid #fff;
+	box-shadow: 0 0 0 1px #ccc;
+	cursor: pointer;
+	pointer-events: auto;
+	margin-top: -8px; /* Center thumb on track */
+	position: relative;
+	z-index: 2; /* Ensure thumb is above track */
+}
+
+.elezone-slider-input::-moz-range-thumb {
+	height: 20px;
+	width: 20px;
+	border-radius: 50%;
+	background: var(--ez-arc-accent, #fdb900);
+	border: 2px solid #fff;
+	box-shadow: 0 0 0 1px #ccc;
+	cursor: pointer;
+	pointer-events: auto;
+	position: relative;
+	z-index: 2; /* Ensure thumb is above track */
+}
+
+/* Hide the custom range div since we use the track background */
+.elezone-slider-track,
+.elezone-slider-range {
+	display: none !important;
+}
+
+#elezone-apply-price {
+	background-color: var(--ez-arc-accent, #fdb900);
+	color: var(--ez-arc-accent-ink, #fff);
+	border: none;
+	padding: 10px;
+	font-family: IRANSans_Medium, Tahoma, sans-serif;
+	font-size: 14px;
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+#elezone-apply-price:hover {
+	background-color: var(--ez-arc-accent-hover, #e5a700);
 }

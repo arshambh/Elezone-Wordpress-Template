@@ -196,4 +196,93 @@
 		initHeaderSearch();
 		initMobileMenu();
 	});
+
+	// ============================================================
+	// Price Range Slider (Shop Sidebar)
+	// ============================================================
+	document.addEventListener('DOMContentLoaded', function() {
+		const sliderMin = document.getElementById('elezone-slider-min');
+		const sliderMax = document.getElementById('elezone-slider-max');
+		const inputMin = document.getElementById('elezone-min-price');
+		const inputMax = document.getElementById('elezone-max-price');
+		const btnApply = document.getElementById('elezone-apply-price');
+
+		if (!sliderMin || !sliderMax) return;
+
+		const minBound = parseFloat(sliderMin.getAttribute('min'));
+		const maxBound = parseFloat(sliderMin.getAttribute('max'));
+		const step = (maxBound - minBound) / 100;
+
+		function formatNumber(num) {
+			return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+		}
+
+		function updateRange() {
+			let minVal = parseFloat(sliderMin.value);
+			let maxVal = parseFloat(sliderMax.value);
+
+			if (minVal > maxVal - step) {
+				minVal = maxVal - step;
+				sliderMin.value = minVal;
+			}
+
+			const percentMin = ((minVal - minBound) / (maxBound - minBound)) * 100;
+			const percentMax = ((maxVal - minBound) / (maxBound - minBound)) * 100;
+
+			// Apply gradient to the track of the max slider to create the highlight effect
+			if (sliderMax) {
+				const activeColor = getComputedStyle(document.documentElement).getPropertyValue('--ez-arc-accent').trim() || '#fdb900';
+				const inactiveColor = '#e0e0e0';
+				const gradient = `linear-gradient(to right, ${inactiveColor} ${percentMin}%, ${activeColor} ${percentMin}%, ${activeColor} ${percentMax}%, ${inactiveColor} ${percentMax}%)`;
+				sliderMax.style.background = 'transparent';
+				// For Webkit
+				sliderMax.style.setProperty('--track-bg', gradient);
+			}
+
+			if (inputMin) inputMin.value = formatNumber(Math.round(minVal));
+			if (inputMax) inputMax.value = formatNumber(Math.round(maxVal));
+		}
+
+		sliderMin.addEventListener('input', updateRange);
+		sliderMax.addEventListener('input', updateRange);
+
+		if (inputMin) {
+			inputMin.addEventListener('input', function() {
+				let rawVal = this.value.replace(/,/g, '');
+				let val = parseFloat(rawVal) || minBound;
+				if (val < minBound) val = minBound;
+				if (val > maxBound) val = maxBound;
+				this.value = formatNumber(val);
+				sliderMin.value = val;
+				updateRange();
+			});
+		}
+
+		if (inputMax) {
+			inputMax.addEventListener('input', function() {
+				let rawVal = this.value.replace(/,/g, '');
+				let val = parseFloat(rawVal) || maxBound;
+				if (val < minBound) val = minBound;
+				if (val > maxBound) val = maxBound;
+				this.value = formatNumber(val);
+				sliderMax.value = val;
+				updateRange();
+			});
+		}
+
+		if (btnApply) {
+			btnApply.addEventListener('click', function() {
+				const url = new URL(window.location.href);
+				const cleanMin = inputMin ? inputMin.value.replace(/,/g, '') : sliderMin.value;
+				const cleanMax = inputMax ? inputMax.value.replace(/,/g, '') : sliderMax.value;
+				url.searchParams.set('min_price', cleanMin);
+				url.searchParams.set('max_price', cleanMax);
+				url.searchParams.delete('paged');
+				window.location.href = url.toString();
+			});
+		}
+
+		// Initial setup
+		updateRange();
+	});
 })(jQuery);
