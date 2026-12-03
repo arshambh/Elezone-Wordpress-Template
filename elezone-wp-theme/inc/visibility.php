@@ -62,6 +62,7 @@ function elezone_register_section_visibility( $wp_customize ) {
 				'projects_interior' => __( 'Interior Projects Carousel', 'elezone' ),
 				'intro'             => __( 'Intro Band', 'elezone' ),
 				'services'          => __( 'Services', 'elezone' ),
+				'home_services_image' => __( 'Services — Side Image', 'elezone' ),
 				'cta'               => __( 'CTA Band', 'elezone' ),
 				'projects_facade'   => __( 'Facade Projects Carousel', 'elezone' ),
 				'home_products'     => __( 'Selected Products', 'elezone' ),

@@ -115,6 +115,7 @@ function elezone_defaults() {
 		'blog_page_title'          => 'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ',
 		'single_page_banner_title' => 'لورم ایپسوم متن ساختگی',
 		'blog_sidebar_ad_image'        => '',
+		'home_services_image'          => '',
 		'home_products_layout'         => 'grid',
 		'home_products_autoplay'       => 0,
 		'home_products_autoplay_speed' => 4000,

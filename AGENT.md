@@ -439,12 +439,15 @@ Elezone-Wordpress-Template/          ← ریشه مخزن Git
 #### پنل Elezone - Blog (۴ فیلد متنی + ۱ تصویر)
 `blog_page_banner_title` (پیش‌فرض: وبلاگ), `blog_page_tagline` (پیش‌فرض: مقالات سایت), `blog_page_title` (پیش‌فرض: دسته مقالات مربوط به مهندسی سازه), `single_page_banner_title` (پیش‌فرض: جزئیات مطالب), `blog_sidebar_ad_image` (تصویر تبلیغات sidebar)
 
+#### پنل Elezone - Services (۱ تصویر)
+`home_services_image` — تصویر کنار سکشن خدمات در صفحه اصلی (خالی = `Img/service.png` پیش‌فرض؛ نمایش/مخفی مستقل با کلید `home_services_image`)
+
 #### پنل Elezone - About (۱۴ فیلد + ۲ تصویر)
 `about_goals_tagline`, `about_goals_title`, `about_goals_items` (textarea، هر خط یک آیتم), `about_manager_tagline`, `about_manager_name`, `about_manager_position`, `about_manager_experience`, `about_manager_education`, `about_manager_image` (image), `about_stats_items` (textarea، فرمت `number|label`), `about_awards_tagline`, `about_awards_title`, `about_awards_text`, `about_awards_image` (image)
 
 #### پنل Elezone - Sections (۱۶ چک‌باکس → ۲۲ پس از اضافه شدن Blog)
 
-**گروه Home** (۹): `hero`, `benefits`, `brand`, `projects_interior`, `intro`, `services`, `cta`, `projects_facade`, `blog`
+**گروه Home** (۱۰): `hero`, `benefits`, `brand`, `projects_interior`, `intro`, `services`, `home_services_image`, `cta`, `projects_facade`, `blog`
 
 **گروه About** (۴): `about_goals`, `about_manager`, `about_stats`, `about_awards`
 
@@ -832,6 +835,7 @@ e965176 feat: complete Elezone v1.0.0 release
 | ۲۲ | یکپارچه‌سازی WooCommerce v1.1.0 (`inc/woocommerce.php` + ۵ override + `product-card.php` + `WooCommerce.css` + ۶ کلید Section) | ✅ |
 | ۲۳ | تولید داده نمونه دلخواه v1.2.0 (`inc/starter-generator.php` — پست/برگه/پروژه/خدمت/محصول متغیر) | ✅ |
 | ۲۴ | کلید نمایش/مخفی بنر تبلیغات سایدبار وبلاگ (`single_sidebar_ad` در `inc/visibility.php` + guard در `template-parts/blog/sidebar.php`) | ✅ |
+| ۲۵ | تصویر کنار سکشن خدمات از Customizer (`Elezone - Services` → `home_services_image`) + کلید نمایش/مخفی مستقل (`home_services_image` در `inc/visibility.php` + guard در `template-parts/home/services.php`) | ✅ |
 | ⏳ | `screenshot.png` | اختیاری |
 | ⏳ | تست نهایی در وردپرس | توصیه اکید قبل از انتشار |
 

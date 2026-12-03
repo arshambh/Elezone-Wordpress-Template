@@ -18,6 +18,11 @@ $services = new WP_Query(
 	)
 );
 
+$services_image = elezone_get_option( 'home_services_image' );
+if ( empty( $services_image ) ) {
+	$services_image = elezone_asset( 'Img/service.png' );
+}
+
 $fallback = array(
 	array( 'title' => 'کد نویسی تمیز', 'icon' => 'Img/icons/icon10.png', 'text' => 'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است ..' ),
 	array( 'title' => 'رنگ بندی جذاب', 'icon' => 'Img/icons/icon9.png', 'text' => 'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است ..' ),
@@ -33,9 +38,11 @@ $fallback = array(
 		</div>
 	</div>
 	<div class="row Service">
+		<?php if ( elezone_is_section_visible( 'home_services_image' ) && ! empty( $services_image ) ) : ?>
 		<div class="col-lg-3 col-md-6 d-lg-block d-none">
-			<img src="<?php echo esc_url( elezone_asset( 'Img/service.png' ) ); ?>" alt="">
+			<img src="<?php echo esc_url( $services_image ); ?>" alt="">
 		</div>
+		<?php endif; ?>
 		<?php if ( $services->have_posts() ) : ?>
 			<?php while ( $services->have_posts() ) : $services->the_post(); ?>
 				<div class="col-lg-3 col-md-6">

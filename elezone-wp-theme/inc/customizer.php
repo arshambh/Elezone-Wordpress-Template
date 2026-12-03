@@ -255,6 +255,28 @@ function elezone_customize_register( $wp_customize ) {
 		)
 	) );
 
+	/* Services section ----------------------------------------------------- */
+
+	$wp_customize->add_section( 'elezone_services', array(
+		'title'    => __( 'Elezone - Services', 'elezone' ),
+		'priority' => 42,
+	) );
+
+	$wp_customize->add_setting( 'elezone_home_services_image', array(
+		'default'           => '',
+		'sanitize_callback' => 'esc_url_raw',
+		'transport'         => 'refresh',
+	) );
+	$wp_customize->add_control( new WP_Customize_Image_Control(
+		$wp_customize,
+		'elezone_home_services_image',
+		array(
+			'label'       => __( 'Services — side image', 'elezone' ),
+			'description' => __( 'Leave empty to use the bundled service.png.', 'elezone' ),
+			'section'     => 'elezone_services',
+		)
+	) );
+
 	/* Homepage Selected Products layout ------------------------------------ */
 
 	$wp_customize->add_section( 'elezone_home_products_section', array(
