@@ -23,9 +23,6 @@ $recent     = new WP_Query( array(
 ) );
 $tags     = get_tags( array( 'hide_empty' => true, 'number' => 12 ) );
 $ad_image = elezone_get_option( 'blog_sidebar_ad_image' );
-if ( empty( $ad_image ) ) {
-	$ad_image = elezone_asset( 'Img/Ads.gif' );
-}
 ?>
 <div class="col-xl-3 order-xl-0 order-1 mb-3">
 	<div class="py-2">
@@ -62,7 +59,7 @@ if ( empty( $ad_image ) ) {
 				</ul>
 			</div>
 		<?php endif; ?>
-		<?php if ( ! empty( $ad_image ) ) : ?>
+		<?php if ( elezone_is_section_visible( 'single_sidebar_ad' ) && ! empty( $ad_image ) ) : ?>
 			<img src="<?php echo esc_url( $ad_image ); ?>" class="radius10" alt="Ad">
 		<?php endif; ?>
 		<?php if ( ! empty( $tags ) ) : ?>

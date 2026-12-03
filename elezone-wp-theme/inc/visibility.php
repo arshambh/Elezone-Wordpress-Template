@@ -95,9 +95,10 @@ function elezone_register_section_visibility( $wp_customize ) {
 		'single_post' => array(
 			'title' => __( 'Single Blog Post', 'elezone' ),
 			'items' => array(
-				'single_banner'  => __( 'Banner', 'elezone' ),
-				'single_sidebar' => __( 'Sidebar', 'elezone' ),
-				'single_content' => __( 'Post Content', 'elezone' ),
+				'single_banner'       => __( 'Banner', 'elezone' ),
+				'single_sidebar'      => __( 'Sidebar', 'elezone' ),
+				'single_sidebar_ad'   => __( 'Sidebar — Ad Banner', 'elezone' ),
+				'single_content'      => __( 'Post Content', 'elezone' ),
 				'single_share'   => __( 'Share Buttons', 'elezone' ),
 			),
 		),

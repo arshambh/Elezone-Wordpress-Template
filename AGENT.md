@@ -452,7 +452,7 @@ Elezone-Wordpress-Template/          ← ریشه مخزن Git
 
 **گروه Blog Grid Page** (۲): `blog_page_banner`, `blog_page_grid`
 
-**گروه Single Blog Post** (۴): `single_banner`, `single_sidebar`, `single_content`, `single_share`
+**گروه Single Blog Post** (۵): `single_banner`, `single_sidebar`, `single_sidebar_ad`, `single_content`, `single_share`
 
 #### پنل Elezone - Colors — گروه WooCommerce Shop
 - `shop_sidebar_header_bg` — رنگ پس‌زمینه هدر سایدبار فروشگاه
@@ -831,6 +831,7 @@ e965176 feat: complete Elezone v1.0.0 release
 | ۲۱ | پنل Sections گسترش یافت به ۲۲ چک‌باکس در ۵ گروه | ✅ |
 | ۲۲ | یکپارچه‌سازی WooCommerce v1.1.0 (`inc/woocommerce.php` + ۵ override + `product-card.php` + `WooCommerce.css` + ۶ کلید Section) | ✅ |
 | ۲۳ | تولید داده نمونه دلخواه v1.2.0 (`inc/starter-generator.php` — پست/برگه/پروژه/خدمت/محصول متغیر) | ✅ |
+| ۲۴ | کلید نمایش/مخفی بنر تبلیغات سایدبار وبلاگ (`single_sidebar_ad` در `inc/visibility.php` + guard در `template-parts/blog/sidebar.php`) | ✅ |
 | ⏳ | `screenshot.png` | اختیاری |
 | ⏳ | تست نهایی در وردپرس | توصیه اکید قبل از انتشار |
 
